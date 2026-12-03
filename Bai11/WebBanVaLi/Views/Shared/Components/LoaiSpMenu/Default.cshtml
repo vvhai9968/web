@@ -1,0 +1,8 @@
+@model IEnumerable<TLoaiSp>
+
+<ul>
+    @foreach (var loaisp in Model)
+    {
+        <li><a asp-controller="Home" asp-action="SanPhamTheoLoai" asp-route-maloai="@loaisp.MaLoai.Trim()">@loaisp.Loai</a></li>
+    }
+</ul>

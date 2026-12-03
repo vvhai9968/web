@@ -1,0 +1,60 @@
+@model IEnumerable<TLoaiSp>
+
+<ul id="menuLoaiSp">
+    <li><a style="cursor:pointer" onclick="showProductsByCategory('', 'Tất cả sản phẩm', this)">Tất cả sản phẩm</a></li>
+    @foreach (var loaisp in Model)
+    {
+        <li><a style="cursor:pointer" onclick="showProductsByCategory('@loaisp.MaLoai.Trim()', '@loaisp.Loai', this)">@loaisp.Loai</a></li>
+    }
+</ul>
+
+<script>
+    function showProductsByCategory(maloai, tenloai, element) {
+        // Nếu maloai rỗng thì lấy tất cả sản phẩm, ngược lại lấy theo loại
+        let getUrl = "/api/productapi" + (maloai ? "/" + maloai : "");
+        $.ajax({
+            type: "GET",
+            url: getUrl,
+            dataType: "json",
+            success: function (data) {
+                let html = "";
+                if (data.length == 0) {
+                    html = "<div class='col-lg-12 text-center'><p>Không có sản phẩm nào thuộc loại này.</p></div>";
+                }
+                $.each(data, function (index, item) {
+                    let maSp = item.maSp.trim();
+                    let anh = (item.anhDaiDien || "").trim();
+                    let gia = item.giaNhoNhat != null ? Number(item.giaNhoNhat).toLocaleString("vi-VN") + " đ" : "Liên hệ";
+                    let urlChiTiet = "/Home/ProductDetail?maSp=" + encodeURIComponent(maSp);
+                    html += "<div class='col-lg-3 col-md-4 col-sm-6'>";
+                    html += "  <div class='featured__item'>";
+                    html += "    <div class='featured__item__pic set-bg' style=\"background-image:url('/ProductsImages/" + anh + "')\">";
+                    html += "      <ul class='featured__item__pic__hover'>";
+                    html += "        <li><a href='#'><i class='fa fa-heart'></i></a></li>";
+                    html += "        <li><a href='" + urlChiTiet + "'><i class='fa fa-retweet'></i></a></li>";
+                    html += "        <li><a href='#'><i class='fa fa-shopping-cart'></i></a></li>";
+                    html += "      </ul>";
+                    html += "    </div>";
+                    html += "    <div class='featured__item__text'>";
+                    html += "      <h6><a href='" + urlChiTiet + "'>" + item.tenSp + "</a></h6>";
+                    html += "      <h5>" + gia + "</h5>";
+                    html += "    </div>";
+                    html += "  </div>";
+                    html += "</div>";
+                });
+                $("#displayProducts").html(html);
+                $("#titleProducts").text(tenloai + " (" + data.length + " sản phẩm)");
+                // Ajax trả về toàn bộ danh sách nên ẩn phân trang
+                $("#pagingProducts").hide();
+                // Đánh dấu loại đang chọn
+                $("#menuLoaiSp li a").css("color", "");
+                $(element).css("color", "#7fad39");
+                // Cuộn tới khu vực sản phẩm
+                $("html, body").animate({ scrollTop: $("#titleProducts").offset().top - 100 }, 400);
+            },
+            error: function (xhr) {
+                alert(xhr.responseText);
+            }
+        });
+    }
+</script>

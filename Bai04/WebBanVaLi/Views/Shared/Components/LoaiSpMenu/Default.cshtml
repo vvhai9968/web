@@ -1,0 +1,8 @@
+@model IEnumerable<TLoaiSp>
+
+<ul>
+    @foreach (var loaisp in Model)
+    {
+        <li><a href="#">@loaisp.Loai</a></li>
+    }
+</ul>
